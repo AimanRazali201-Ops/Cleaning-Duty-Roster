@@ -287,6 +287,42 @@ tbody th.today-row {
             .btn-group, .status-msg, .month-dropdown { display: none !important; }
             .month-display::after { content: ''; }
         }
+    /* Completed row turns green */
+tr.row-complete td {
+    background-color: #dcfce7 !important;
+}
+
+tr.row-complete th {
+    background-color: #16a34a !important;
+    color: #ffffff !important;
+}
+
+tr.row-complete input,
+tr.row-complete .action-select {
+    color: #14532d;
+    font-weight: 600;
+}
+
+/* Dropdown styling for Checked By & Approved By */
+.action-select {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    text-align-last: center;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+    cursor: pointer;
+    padding: 5px;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.action-select:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+}
     </style>
 </head>
 <body>
@@ -463,13 +499,55 @@ tbody th.today-row {
                 '<span class="day-date">' + rowDate.getDate() + ' ' + monthsName[rowDate.getMonth()].slice(0, 3) + '</span>';
             tr.appendChild(th);
 
+           const rowKey = 'complete_' + row;
+            if (savedData[rowKey]) {
+                tr.classList.add('row-complete');
+            }
+
             for (let col = 0; col < 7; col++) {
                 const td = document.createElement('td');
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.value = savedData['cell_' + row + '_' + col] || '';
-                input.addEventListener('input', () => saveData('cell_' + row + '_' + col, input.value));
-                td.appendChild(input);
+                const cellKey = 'cell_' + row + '_' + col;
+
+                // Column 5 (6th col): Checked By -> pops up Silus
+                if (col === 5) {
+                    const select = document.createElement('select');
+                    select.className = 'action-select';
+                    select.innerHTML =
+                        '<option value="">Checked By</option>' +
+                        '<option value="Silus">Silus</option>';
+                    select.value = savedData[cellKey] === 'Silus' ? 'Silus' : '';
+
+                    select.addEventListener('change', () => {
+                        saveData(cellKey, select.value);
+                    });
+                    td.appendChild(select);
+                }
+                // Column 6 (7th col): Approved By -> pops up Aiman & turns row green
+                else if (col === 6) {
+                    const select = document.createElement('select');
+                    select.className = 'action-select';
+                    select.innerHTML =
+                        '<option value="">Approved By</option>' +
+                        '<option value="Aiman">Aiman</option>';
+                    select.value = savedData[cellKey] === 'Aiman' ? 'Aiman' : '';
+
+                    select.addEventListener('change', () => {
+                        const isComplete = select.value === 'Aiman';
+                        saveData(cellKey, select.value);
+                        saveData(rowKey, isComplete);
+                        tr.classList.toggle('row-complete', isComplete);
+                    });
+                    td.appendChild(select);
+                }
+                // Columns 0–4: Normal editable duty boxes
+                else {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = savedData[cellKey] || '';
+                    input.addEventListener('input', () => saveData(cellKey, input.value));
+                    td.appendChild(input);
+                }
+
                 tr.appendChild(td);
             }
 
