@@ -39,7 +39,6 @@
             color: #1e3a8a;
             font-size: 28px;
             margin-bottom: 5px;
-            letter-spacing: 0.5px;
         }
 
         header p {
@@ -56,7 +55,6 @@
             gap: 10px;
         }
 
-        /* Month Picker Wrapper & Button */
         .month-picker-wrapper {
             position: relative;
             display: inline-block;
@@ -74,7 +72,6 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: background-color 0.2s;
         }
 
         .month-display:hover {
@@ -87,7 +84,6 @@
             color: #3730a3;
         }
 
-        /* Dropdown Popup */
         .month-dropdown {
             display: none;
             position: absolute;
@@ -127,12 +123,6 @@
             background: #e2e8f0;
         }
 
-        .year-nav span {
-            font-weight: 700;
-            font-size: 15px;
-            color: #0f172a;
-        }
-
         .month-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -148,7 +138,6 @@
             font-size: 13px;
             font-weight: 600;
             color: #334155;
-            transition: all 0.15s;
         }
 
         .month-grid button:hover {
@@ -170,7 +159,6 @@
             cursor: pointer;
             font-weight: 600;
             font-size: 14px;
-            transition: opacity 0.2s;
         }
 
         .btn-group button:hover {
@@ -208,7 +196,6 @@
             vertical-align: middle;
         }
 
-        /* Header Row (Staff Names) */
         thead th {
             background-color: #1e40af;
             color: #ffffff;
@@ -231,7 +218,6 @@
             color: rgba(255, 255, 255, 0.7);
         }
 
-        /* First Column (Days & Dates) */
         tbody th {
             background-color: #f1f5f9;
             color: #0f172a;
@@ -259,12 +245,10 @@
             opacity: 0.85;
         }
 
-        /* Editable Blank Cells */
         tbody td {
             height: 65px;
             padding: 4px;
             background-color: #ffffff;
-            transition: background-color 0.2s;
         }
 
         tbody td:focus-within {
@@ -294,7 +278,244 @@
         @media print {
             body { background: #fff; padding: 0; }
             .container { box-shadow: none; padding: 0; }
-            .btn-group, .status-msg, .month-dropdown { display: none !important;
+            .btn-group, .status-msg, .month-dropdown { display: none !important; }
+            .month-display::after { content: ''; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Cleaning Duty Roaster</h1>
+        <p>Weekly Cleaning Duty Schedule (Auto-Date &amp; Auto-Save)</p>
+    </header>
+
+    <div class="controls">
+        <div class="month-picker-wrapper" id="monthPickerWrapper">
+            <button type="button" class="month-display" id="currentMonthYear">Loading...</button>
+            <div class="month-dropdown" id="monthDropdown">
+                <div class="year-nav">
+                    <button type="button" id="prevYearBtn">‹</button>
+                    <span id="pickerYearLabel">2026</span>
+                    <button type="button" id="nextYearBtn">›</button>
+                </div>
+                <div class="month-grid" id="monthGrid"></div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="button" class="btn-nav" id="prevWeekBtn">← Previous Week</button>
+            <button type="button" class="btn-nav" id="thisWeekBtn">This Week</button>
+            <button type="button" class="btn-nav" id="nextWeekBtn">Next Week →</button>
+            <button type="button" class="btn-print" id="printBtn">Print</button>
+            <button type="button" class="btn-reset" id="clearBtn">Clear</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr id="headerRow"></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+    <div class="status-msg" id="saveStatus"></div>
+</div>
+
+<script>
+    const daysName = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const monthsName = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const defaultStaff = ['Silas', 'Joben', 'Willy', 'Alden', 'Aiman', '', ''];
+
+    let currentOffsetDays = 0;
+    let pickerYear = new Date().getFullYear();
+
+    function getMonday(offsetDays) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        d.setDate(diff);
+        return d;
+    }
+
+    function getWeekKey() {
+        const monday = getMonday(currentOffsetDays);
+        return 'roster_' + monday.getFullYear() + '_' + (monday.getMonth() + 1) + '_' + monday.getDate();
+    }
+
+    function loadSavedData() {
+        try {
+            return JSON.parse(localStorage.getItem(getWeekKey()) || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveData(key, value) {
+        try {
+            const data = loadSavedData();
+            data[key] = value;
+            localStorage.setItem(getWeekKey(), JSON.stringify(data));
+            const status = document.getElementById('saveStatus');
+            status.textContent = '✓ Auto-saved';
+            clearTimeout(window.saveTimer);
+            window.saveTimer = setTimeout(() => {
+                status.textContent = '';
+            }, 1500);
+        } catch (e) {}
+    }
+
+    function renderMonthGrid() {
+        const monday = getMonday(currentOffsetDays);
+        document.getElementById('pickerYearLabel').textContent = pickerYear;
+        const grid = document.getElementById('monthGrid');
+        grid.innerHTML = '';
+
+        monthsName.forEach((m, index) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = m.slice(0, 3);
+            if (pickerYear === monday.getFullYear() && index === monday.getMonth()) {
+                btn.className = 'active-month';
+            }
+            btn.addEventListener('click', () => {
+                const target = new Date(pickerYear, index, 1);
+                target.setHours(0, 0, 0, 0);
+                const day = target.getDay();
+                const diffToMonday = day === 0 ? 1 : (day === 1 ? 0 : 8 - day);
+                target.setDate(target.getDate() + diffToMonday);
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                currentOffsetDays = Math.round((target - today) / 86400000);
+
+                document.getElementById('monthDropdown').classList.remove('open');
+                renderTable();
+            });
+            grid.appendChild(btn);
+        });
+    }
+
+    function renderTable() {
+        const monday = getMonday(currentOffsetDays);
+        const today = new Date();
+        const headerRow = document.getElementById('headerRow');
+        const tableBody = document.getElementById('tableBody');
+        const savedData = loadSavedData();
+
+        document.getElementById('currentMonthYear').textContent =
+            monthsName[monday.getMonth()] + ' ' + monday.getFullYear();
+
+        // Top Row: Day / Date + 7 Staff Name columns
+        headerRow.innerHTML = '<th>Day / Date</th>';
+        for (let col = 0; col < 7; col++) {
+            const th = document.createElement('th');
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'staff-input';
+            input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : defaultStaff[col];
+            input.placeholder = '-';
+            input.addEventListener('input', () => saveData('staff_' + col, input.value));
+            th.appendChild(input);
+            headerRow.appendChild(th);
+        }
+
+        // Body Rows: Monday to Sunday
+        tableBody.innerHTML = '';
+        for (let row = 0; row < 7; row++) {
+            const tr = document.createElement('tr');
+            const rowDate = new Date(monday);
+            rowDate.setDate(monday.getDate() + row);
+
+            const isToday =
+                rowDate.getDate() === today.getDate() &&
+                rowDate.getMonth() === today.getMonth() &&
+                rowDate.getFullYear() === today.getFullYear();
+
+            const th = document.createElement('th');
+            if (isToday) th.className = 'today-row';
+            th.innerHTML =
+                '<span class="day-name">' + daysName[row] + '</span>' +
+                '<span class="day-date">' + rowDate.getDate() + ' ' + monthsName[rowDate.getMonth()].slice(0, 3) + '</span>';
+            tr.appendChild(th);
+
+            for (let col = 0; col < 7; col++) {
+                const td = document.createElement('td');
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = savedData['cell_' + row + '_' + col] || '';
+                input.addEventListener('input', () => saveData('cell_' + row + '_' + col, input.value));
+                td.appendChild(input);
+                tr.appendChild(td);
+            }
+
+            tableBody.appendChild(tr);
+        }
+    }
+
+    // Event Listeners
+    document.getElementById('currentMonthYear').addEventListener('click', () => {
+        const dropdown = document.getElementById('monthDropdown');
+        if (!dropdown.classList.contains('open')) {
+            pickerYear = getMonday(currentOffsetDays).getFullYear();
+            renderMonthGrid();
+            dropdown.classList.add('open');
+        } else {
+            dropdown.classList.remove('open');
+        }
+    });
+
+    document.getElementById('prevYearBtn').addEventListener('click', () => {
+        pickerYear -= 1;
+        renderMonthGrid();
+    });
+
+    document.getElementById('nextYearBtn').addEventListener('click', () => {
+        pickerYear += 1;
+        renderMonthGrid();
+    });
+
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+        currentOffsetDays -= 7;
+        renderTable();
+    });
+
+    document.getElementById('thisWeekBtn').addEventListener('click', () => {
+        currentOffsetDays = 0;
+        renderTable();
+    });
+
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+        currentOffsetDays += 7;
+        renderTable();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        if (confirm('Clear all duties for this week?')) {
+            try {
+                localStorage.removeItem(getWeekKey());
+            } catch (e) {}
+            renderTable();
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!document.getElementById('monthPickerWrapper').contains(e.target)) {
+            document.getElementById('monthDropdown').classList.remove('open');
+        }
+    });
+
+    renderTable();
 </script>
+
 </body>
 </html>
