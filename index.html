@@ -196,7 +196,7 @@
             vertical-align: middle;
         }
 
-        thead th {
+      thead th {
     background-color: #f1f5f9;
     color: #0f172a;
     padding: 12px 8px;
@@ -235,7 +235,9 @@ tbody th.today-row {
     background-color: #0ea5e9;
     color: #ffffff;
 }
-.day-name {
+        }
+
+        .day-name {
             display: block;
             font-size: 15px;
             font-weight: 700;
@@ -248,6 +250,13 @@ tbody th.today-row {
             font-weight: 400;
             opacity: 0.85;
         }
+
+        tbody td {
+            height: 65px;
+            padding: 4px;
+            background-color: #ffffff;
+        }
+
         tbody td:focus-within {
             background-color: #eff6ff;
         }
@@ -327,7 +336,7 @@ tbody th.today-row {
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
-    const defaulttask = ['Throw rubbish', 'Vaccuum', 'Wipe Dust', 'Tidy Up Display Unit', 'Wipe Glass Wall'];
+    const defaultStaff = ['Silas', 'Joben', 'Willy', 'Alden', 'Aiman', '', ''];
 
     let currentOffsetDays = 0;
     let pickerYear = new Date().getFullYear();
@@ -416,10 +425,10 @@ tbody th.today-row {
             const th = document.createElement('th');
             const input = document.createElement('input');
             input.type = 'text';
-            input.className = 'task-input';
-            input.value = savedData['task_' + col] !== undefined ? savedData['task_' + col] : defaultStaff[col];
+            input.className = 'staff-input';
+            input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : defaultStaff[col];
             input.placeholder = '-';
-            input.addEventListener('input', () => saveData('task_' + col, input.value));
+            input.addEventListener('input', () => saveData('staff_' + col, input.value));
             th.appendChild(input);
             headerRow.appendChild(th);
         }
