@@ -515,6 +515,28 @@ tr.row-complete .action-select {
 .container {
     display: none;
 }
+/* --- Log Out Button --- */
+.logout-btn {
+    background-color: #ef4444;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.logout-btn:hover {
+    background-color: #dc2626;
+}
+
+.logout-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
     </style>
 </head>
 <body>
@@ -544,6 +566,9 @@ tr.row-complete .action-select {
 </div>
 
 <div class="container">
+    <div class="logout-bar">
+    <button type="button" class="logout-btn" onclick="handleLogout()">Log Out</button>
+</div>
     <header>
         <h1>Cleaning Duty Roaster</h1>
         <p>Weekly Cleaning Duty Schedule (Auto-Date &amp; Auto-Save)</p>
@@ -679,20 +704,18 @@ tr.row-complete .action-select {
             const input = document.createElement('input');
             input.type = 'text';
             input.className = 'staff-input';
-            input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : defaultStaff[col];
-            input.placeholder = '-';
-            input.addEventListener('input', () => saveData('staff_' + col, input.value));
-
-            // Pop-up name when clicking Checked By or Approved By
-            input.addEventListener('click', () => {
-                const label = input.value.trim().toLowerCase();
-                if (label === 'checked by') {
-                    alert('Checked By: Silus');
-                } else if (label === 'approved by') {
-                    alert('Approved By: Aiman');
-                }
-            });
-
+          if (col === 5) {
+                input.value = 'Checked By';
+                input.readOnly = true;
+            } else if (col === 6) {
+                input.value = 'Approved By';
+                input.readOnly = true;
+            } else {
+                input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : (defaultStaff[col] || '');
+                input.placeholder = '-';
+                input.addEventListener('input', () => saveData('staff_' + col, input.value));
+            }
+           
             th.appendChild(input);
             headerRow.appendChild(th);
         }
@@ -839,6 +862,13 @@ tr.row-complete .action-select {
         document.getElementById("login-screen").style.display = "none";
         document.querySelector(".container").style.display = "block";
     }
+  function handleLogout() {
+        sessionStorage.removeItem("rosterLoggedIn");
+        document.querySelector(".container").style.display = "none";
+        document.getElementById("login-screen").style.display = "flex";
+        document.getElementById("login-form").reset();
+        document.getElementById("login-error").style.display = "none";
+    }  
 
     function handleLogin(event) {
         event.preventDefault();
