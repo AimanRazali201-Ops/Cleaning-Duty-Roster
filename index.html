@@ -377,6 +377,7 @@ tr.row-complete .action-select {
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
     const defaultStaff = ['Vaccuum', 'Wipe Dust', 'Tidy Up Disp Unit', 'Throw Rubbish', 'Wipe Glass Wall', 'Aiman'];
+    const dutyStaff = ['Silas', 'Willy', 'Joben', 'Alden', 'Aiman'];
 
     let currentOffsetDays = 0;
     let pickerYear = new Date().getFullYear();
@@ -543,14 +544,16 @@ tr.row-complete .action-select {
                     });
                     td.appendChild(select);
                 }
-                // Columns 0–4: Normal editable duty boxes
-                else {
-                    const input = document.createElement('input');
-                    input.type = 'text';
-                    input.value = savedData[cellKey] || '';
-                    input.addEventListener('input', () => saveData(cellKey, input.value));
-                    td.appendChild(input);
-                }
+              // Columns 0–4: Auto-rotating staff names (still editable)
+else {
+    const input = document.createElement('input');
+    input.type = 'text';
+    const rotatedIndex = (col + row) % dutyStaff.length;
+    const defaultName = dutyStaff[rotatedIndex];
+    input.value = savedData[cellKey] !== undefined ? savedData[cellKey] : defaultName;
+    input.addEventListener('input', () => saveData(cellKey, input.value));
+    td.appendChild(input);
+}
 
                 tr.appendChild(td);
             }
