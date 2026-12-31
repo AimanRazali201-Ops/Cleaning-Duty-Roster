@@ -56,6 +56,12 @@
             gap: 10px;
         }
 
+        /* Month Picker Wrapper & Button */
+        .month-picker-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
         .month-display {
             font-weight: bold;
             font-size: 16px;
@@ -63,6 +69,98 @@
             background: #e0e7ff;
             padding: 8px 16px;
             border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .month-display:hover {
+            background: #c7d2fe;
+        }
+
+        .month-display::after {
+            content: '▾';
+            font-size: 12px;
+            color: #3730a3;
+        }
+
+        /* Dropdown Popup */
+        .month-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            padding: 12px;
+            width: 240px;
+            z-index: 100;
+        }
+
+        .month-dropdown.open {
+            display: block;
+        }
+
+        .year-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .year-nav button {
+            background: #f1f5f9;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .year-nav button:hover {
+            background: #e2e8f0;
+        }
+
+        .year-nav span {
+            font-weight: 700;
+            font-size: 15px;
+            color: #0f172a;
+        }
+
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .month-grid button {
+            padding: 8px 4px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            transition: all 0.15s;
+        }
+
+        .month-grid button:hover {
+            background: #e0e7ff;
+            border-color: #818cf8;
+            color: #1e3a8a;
+        }
+
+        .month-grid button.active-month {
+            background: #1e40af;
+            border-color: #1e40af;
+            color: #ffffff;
         }
 
         .btn-group button {
@@ -192,7 +290,8 @@
         @media print {
             body { background: #fff; padding: 0; }
             .container { box-shadow: none; padding: 0; }
-            .btn-group, .status-msg { display: none; }
+            .btn-group, .status-msg, .month-dropdown { display: none !important; }
+            .month-display::after { content: ''; }
         }
     </style>
 </head>
@@ -205,7 +304,18 @@
     </header>
 
     <div class="controls">
-        <div class="month-display" id="currentMonthYear">Loading...</div>
+        <div class="month-picker-wrapper" id="monthPickerWrapper">
+            <button type="button" class="month-display" id="currentMonthYear" onclick="toggleMonthPicker()">Loading...</button>
+            <div class="month-dropdown" id="monthDropdown">
+                <div class="year-nav">
+                    <button type="button" onclick="changePickerYear(-1)">‹</button>
+                    <span id="pickerYearLabel">2027</span>
+                    <button type="button" onclick="changePickerYear(1)">›</button>
+                </div>
+                <div class="month-grid" id="monthGrid"></div>
+            </div>
+        </div>
+
         <div class="btn-group">
             <button class="btn-nav" onclick="changeWeek(-7)">← Previous Week</button>
             <button class="btn-nav" onclick="goToToday()">This Week</button>
@@ -240,10 +350,12 @@
     const defaultStaff = ['Silas', 'Joben', 'Willy', 'Alden', 'Aiman', '', ''];
 
     let currentOffsetDays = 0;
+    let pickerYear = new Date().getFullYear();
 
     // Get the Monday date for the selected week
     function getMonday(offsetDays) {
         const d = new Date();
+        d.setHours(0, 0, 0, 0);
         d.setDate(d.getDate() + offsetDays);
         const day = d.getDay();
         const diff = d.getDate() - day + (day === 0 ? -6 : 1);
@@ -255,6 +367,71 @@
         const monday = getMonday(currentOffsetDays);
         return `roster_${monday.getFullYear()}_${monday.getMonth() + 1}_${monday.getDate()}`;
     }
+
+    // Month Picker Functions
+    function toggleMonthPicker() {
+        const dropdown = document.getElementById('monthDropdown');
+        const isOpen = dropdown.classList.contains('open');
+        if (!isOpen) {
+            const monday = getMonday(currentOffsetDays);
+            pickerYear = monday.getFullYear();
+            renderMonthGrid();
+            dropdown.classList.add('open');
+        } else {
+            dropdown.classList.remove('open');
+        }
+    }
+
+    function changePickerYear(delta) {
+        pickerYear += delta;
+        renderMonthGrid();
+    }
+
+    function renderMonthGrid() {
+        const monday = getMonday(currentOffsetDays);
+        const yearLabel = document.getElementById('pickerYearLabel');
+        const grid = document.getElementById('monthGrid');
+
+        yearLabel.textContent = pickerYear;
+        grid.innerHTML = '';
+
+        monthsName.forEach((m, index) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = m.slice(0, 3);
+            if (pickerYear === monday.getFullYear() && index === monday.getMonth()) {
+                btn.className = 'active-month';
+            }
+            btn.onclick = () => selectMonth(pickerYear, index);
+            grid.appendChild(btn);
+        });
+    }
+
+    function selectMonth(year, monthIndex) {
+        // Jump to the first Monday of the selected month (or the week containing the 1st)
+        const target = new Date(year, monthIndex, 1);
+        target.setHours(0, 0, 0, 0);
+        const day = target.getDay();
+        const diffToMonday = day === 0 ? 1 : (day === 1 ? 0 : 8 - day);
+        target.setDate(target.getDate() + diffToMonday);
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const msPerDay = 24 * 60 * 60 * 1000;
+        currentOffsetDays = Math.round((target - today) / msPerDay);
+
+        document.getElementById('monthDropdown').classList.remove('open');
+        renderTable();
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('monthPickerWrapper');
+        if (!wrapper.contains(e.target)) {
+            document.getElementById('monthDropdown').classList.remove('open');
+        }
+    });
 
     function renderTable() {
         const monday = getMonday(currentOffsetDays);
