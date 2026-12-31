@@ -327,6 +327,89 @@ tr.row-complete .action-select {
 .action-select:hover {
     background-color: rgba(0, 0, 0, 0.03);
 }
+   /* === Mobile & Tablet Responsive Design === */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* Smooth swipe on phones */
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 15px 12px;
+        border-radius: 10px;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    header p {
+        font-size: 13px;
+    }
+
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .month-picker-wrapper {
+        width: 100%;
+    }
+
+    .month-display {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .month-dropdown {
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 280px;
+    }
+
+    .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .btn-group button {
+        flex: 1 1 auto;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    table {
+        min-width: 680px; /* Keeps columns readable; swipe left/right on phone */
+    }
+
+    thead th,
+    tbody th,
+    tbody td {
+        padding: 8px 6px;
+        height: 55px;
+    }
+
+    .day-name,
+    .staff-input,
+    tbody td input,
+    .action-select {
+        font-size: 13px;
+    }
+
+    .day-date {
+        font-size: 11px;
+    }
+} 
     </style>
 </head>
 <body>
@@ -377,7 +460,7 @@ tr.row-complete .action-select {
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
     const defaultStaff = ['Vaccuum', 'Wipe Dust', 'Tidy Up Disp Unit', 'Throw Rubbish', 'Wipe Glass Wall', 'Aiman'];
-    const dutyStaff = ['Silas', 'Willy', 'Joben', 'Alden', 'Aiman'];
+    const dutyStaff = ['Silus', 'Willy', 'Joben', 'Alden', 'Aiman'];
 
     let currentOffsetDays = 0;
     let pickerYear = new Date().getFullYear();
@@ -475,7 +558,7 @@ tr.row-complete .action-select {
             input.addEventListener('click', () => {
                 const label = input.value.trim().toLowerCase();
                 if (label === 'checked by') {
-                    alert('Checked By: Silas');
+                    alert('Checked By: Silus');
                 } else if (label === 'approved by') {
                     alert('Approved By: Aiman');
                 }
@@ -544,16 +627,17 @@ tr.row-complete .action-select {
                     });
                     td.appendChild(select);
                 }
-              // Columns 0–4: Auto-rotating staff names (still editable)
-else {
-    const input = document.createElement('input');
-    input.type = 'text';
-    const rotatedIndex = (col + row) % dutyStaff.length;
-    const defaultName = dutyStaff[rotatedIndex];
-    input.value = savedData[cellKey] !== undefined ? savedData[cellKey] : defaultName;
-    input.addEventListener('input', () => saveData(cellKey, input.value));
-    td.appendChild(input);
-}
+             // Columns 0–4: Auto-rotating staff names (non-editable)
+                else {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.readOnly = true;
+                    input.style.cursor = 'default';
+                    const rotatedIndex = (col + row) % dutyStaff.length;
+                    const defaultName = dutyStaff[rotatedIndex];
+                    input.value = savedData[cellKey] !== undefined ? savedData[cellKey] : defaultName;
+                    td.appendChild(input);
+                }
 
                 tr.appendChild(td);
             }
