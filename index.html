@@ -727,25 +727,13 @@ tr.row-complete .action-select {
             td.onclick = () => openStaffEditor(td, dataKey, newName);
         });
 
-        // Restore text if user clicks away without changing
-        select.addEventListener('blur', () => {
-            const finalName = select.value;
-            td.textContent = finalName;
-            td.onclick = () => openStaffEditor(td, dataKey, finalName);
-        });
-
         td.textContent = '';
         td.onclick = null; // Prevent prompt from re-opening while selecting
         td.appendChild(select);
-        select.focus();
     }
     function renderTable() {
-        const monday = getMonday(currentOffsetDays);
-        const today = new Date();
-        const headerRow = document.getElementById('headerRow');
-        const tableBody = document.getElementById('tableBody');
         const savedData = loadSavedData();
-
+    
         document.getElementById('currentMonthYear').textContent =
             monthsName[monday.getMonth()] + ' ' + monday.getFullYear();
 
