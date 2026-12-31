@@ -686,7 +686,59 @@ tr.row-complete .action-select {
             grid.appendChild(btn);
         });
     }
+    // Authorised P.I.C IDs and Staff List
+    const PIC_IDS = ['AimanSG', 'SilusSG'];
+    const STAFF_LIST = ['Silus', 'Willy', 'Joben', 'Alden', 'Aiman'];
 
+    function openStaffEditor(td, dataKey, currentName) {
+        const picId = prompt('Enter P.I.C ID:');
+        if (picId === null) return; // User clicked Cancel
+
+        if (!PIC_IDS.includes(picId.trim())) {
+            alert('Invalid P.I.C ID. Access denied.');
+            return;
+        }
+
+        // Create dropdown with all staff names
+        const select = document.createElement('select');
+        select.style.width = '100%';
+        select.style.padding = '6px';
+        select.style.fontSize = '14px';
+        select.style.textAlign = 'center';
+        select.style.borderRadius = '6px';
+        select.style.border = '1px solid #2563eb';
+        select.style.cursor = 'pointer';
+
+        STAFF_LIST.forEach(name => {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            if (name === currentName) {
+                option.selected = true;
+            }
+            select.appendChild(option);
+        });
+
+        // Save new name when a different staff is selected
+        select.addEventListener('change', () => {
+            const newName = select.value;
+            saveData(dataKey, newName);
+            td.textContent = newName;
+            td.onclick = () => openStaffEditor(td, dataKey, newName);
+        });
+
+        // Restore text if user clicks away without changing
+        select.addEventListener('blur', () => {
+            const finalName = select.value;
+            td.textContent = finalName;
+            td.onclick = () => openStaffEditor(td, dataKey, finalName);
+        });
+
+        td.textContent = '';
+        td.onclick = null; // Prevent prompt from re-opening while selecting
+        td.appendChild(select);
+        select.focus();
+    }
     function renderTable() {
         const monday = getMonday(currentOffsetDays);
         const today = new Date();
@@ -779,16 +831,16 @@ tr.row-complete .action-select {
                     });
                     td.appendChild(select);
                 }
-             // Columns 0–4: Auto-rotating staff names (non-editable)
-                else {
-                    const input = document.createElement('input');
-                    input.type = 'text';
-                    input.readOnly = true;
-                    input.style.cursor = 'default';
-                    const rotatedIndex = (col + row) % dutyStaff.length;
-                    const defaultName = dutyStaff[rotatedIndex];
-                    input.value = savedData[cellKey] !== undefined ? savedData[cellKey] : defaultName;
-                    td.appendChild(input);
+               // Columns 0–4: Editable staff names (P.I.C ID required)
+        else {
+            const rotatedIndex = (col + row) % dutyStaff.length;
+            const defaultName = dutyStaff[rotatedIndex];
+            const cellName = savedData[cellKey] !== undefined ? savedData[cellKey] : defaultName;
+
+            td.textContent = cellName;
+            td.style.cursor = 'pointer';
+            td.title = 'Click to edit (P.I.C ID required)';
+            td.onclick = () => openStaffEditor(td, cellKey, cellName);
                 }
 
                 tr.appendChild(td);
