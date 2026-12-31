@@ -417,7 +417,7 @@ tbody th.today-row {
             const input = document.createElement('input');
             input.type = 'text';
             input.className = 'task-input';
-            input.value = savedData['task_' + col] !== undefined ? savedData['task_' + col] : defaultTask[col];
+            input.value = savedData['task_' + col] !== undefined ? savedData['task_' + col] : defaultStaff[col];
             input.placeholder = '-';
             input.addEventListener('input', () => saveData('task_' + col, input.value));
             th.appendChild(input);
