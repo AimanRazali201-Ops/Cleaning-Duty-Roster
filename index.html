@@ -421,7 +421,7 @@ tbody th.today-row {
 
         // Top Row: Day / Date + 7 Staff Name columns
         headerRow.innerHTML = '<th>Day / Date</th>';
-        for (let col = 0; col < 7; col++) {
+       for (let col = 0; col < 7; col++) {
             const th = document.createElement('th');
             const input = document.createElement('input');
             input.type = 'text';
@@ -429,6 +429,17 @@ tbody th.today-row {
             input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : defaultStaff[col];
             input.placeholder = '-';
             input.addEventListener('input', () => saveData('staff_' + col, input.value));
+
+            // Pop-up name when clicking Checked By or Approved By
+            input.addEventListener('click', () => {
+                const label = input.value.trim().toLowerCase();
+                if (label === 'checked by') {
+                    alert('Checked By: Silas');
+                } else if (label === 'approved by') {
+                    alert('Approved By: Aiman');
+                }
+            });
+
             th.appendChild(input);
             headerRow.appendChild(th);
         }
