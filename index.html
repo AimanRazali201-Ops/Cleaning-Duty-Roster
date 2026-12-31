@@ -327,7 +327,7 @@ tbody th.today-row {
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
-    const defaultStaff = ['Silas', 'Joben', 'Willy', 'Alden', 'Aiman', '', ''];
+    const defaulttask = ['Throw rubbish', 'Vaccuum', 'Wipe Dust', 'Tidy Up Display Unit', 'Wipe Glass Wall'];
 
     let currentOffsetDays = 0;
     let pickerYear = new Date().getFullYear();
@@ -416,10 +416,10 @@ tbody th.today-row {
             const th = document.createElement('th');
             const input = document.createElement('input');
             input.type = 'text';
-            input.className = 'staff-input';
-            input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : defaultStaff[col];
+            input.className = 'task-input';
+            input.value = savedData['task_' + col] !== undefined ? savedData['task_' + col] : defaultTask[col];
             input.placeholder = '-';
-            input.addEventListener('input', () => saveData('staff_' + col, input.value));
+            input.addEventListener('input', () => saveData('task_' + col, input.value));
             th.appendChild(input);
             headerRow.appendChild(th);
         }
