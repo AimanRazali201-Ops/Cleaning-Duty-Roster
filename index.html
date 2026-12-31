@@ -732,6 +732,7 @@ tr.row-complete .action-select {
         td.appendChild(select);
     }
     function renderTable() {
+        const monday = getMonday(currentOffsetDays);
         const savedData = loadSavedData();
     
         document.getElementById('currentMonthYear').textContent =
