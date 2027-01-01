@@ -536,6 +536,13 @@
             justify-content: flex-end;
             margin-bottom: 12px;
         }
+        body.jb-bg {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)), url('MC%20bg.webp');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
     </style>
 </head>
 <body>
@@ -742,6 +749,7 @@ function getActiveBranchData() {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const savedData = loadSavedData();
+        document.body.classList.toggle('jb-bg', sessionStorage.getItem('activeBranch') === 'JB');
         const headerRow = document.getElementById('headerRow');
         const tableBody = document.getElementById('tableBody');
         
@@ -948,6 +956,7 @@ function showRoster() {
 function handleLogout() {
     sessionStorage.removeItem("rosterLoggedIn");
     sessionStorage.removeItem("activeBranch");
+    document.body.classList.remove('jb-bg');
     document.querySelector(".container").style.display = "none";
     document.getElementById("login-screen").style.display = "flex";
     document.getElementById("login-form").reset();
