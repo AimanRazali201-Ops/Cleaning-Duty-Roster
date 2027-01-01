@@ -767,7 +767,7 @@ document.getElementById('currentMonthYear').textContent =
     input.value = 'Approved By';
     input.readOnly = true;
 } else {
-    input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : (getActiveBranchData().duties[col] || '');
+input.value = getActiveBranchData().duties[col] || '';
     input.readOnly = true;
     input.style.pointerEvents = 'none';
     input.placeholder = '-';
