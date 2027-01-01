@@ -851,6 +851,8 @@ document.getElementById('currentMonthYear').textContent =
     document.getElementById('currentMonthYear').addEventListener('click', () => {
         const dropdown = document.getElementById('monthDropdown');
         if (!dropdown.classList.contains('open')) {
+         const today = new Date();
+today.setHours(0, 0, 0, 0);   
           const monday = getMonday(currentOffsetDays);
 const sunday = new Date(monday);
 sunday.setDate(monday.getDate() + 6);
