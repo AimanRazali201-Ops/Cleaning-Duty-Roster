@@ -739,9 +739,13 @@
         const savedData = loadSavedData();
         const headerRow = document.getElementById('headerRow');
         const tableBody = document.getElementById('tableBody');
+        
+const sunday = new Date(monday);
+sunday.setDate(monday.getDate() + 6);
+const displayDate = (today >= monday && today <= sunday) ? today : monday;
 
-        document.getElementById('currentMonthYear').textContent =
-            monthsName[monday.getMonth()] + ' ' + monday.getFullYear();
+document.getElementById('currentMonthYear').textContent =
+    monthsName[displayDate.getMonth()] + ' ' + displayDate.getFullYear();
 
         // Top Row: Day / Date + 7 Task / Sign-off columns
         headerRow.innerHTML = '<th>Day / Date</th>';
