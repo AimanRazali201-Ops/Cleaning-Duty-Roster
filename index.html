@@ -612,9 +612,13 @@
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
-    const defaultStaff = ['Vaccuum', 'Wipe Dust', 'Tidy Up Disp Unit', 'Throw Rubbish', 'Wipe Glass Wall', 'Aiman'];
-    const dutyStaff = ['Silus', 'Willy', 'Joben', 'Alden', 'Aiman'];
-
+function getActiveBranchData() {
+    const branchKey = sessionStorage.getItem('activeBranch') || 'SG';
+    return (typeof BRANCHES !== 'undefined' && BRANCHES[branchKey]) ? BRANCHES[branchKey] : {
+        staff: ['Silus', 'Willy', 'Joben', 'Alden', 'Aiman'],
+        duties: ['Vaccuum', 'Wipe Dust', 'Tidy Up Disp Unit', 'Throw Rubbish', 'Wipe Glass Wall']
+    };
+}
     let currentOffsetDays = 0;
     let pickerYear = new Date().getFullYear();
 
@@ -629,9 +633,10 @@
     }
 
     function getWeekKey() {
-        const monday = getMonday(currentOffsetDays);
-        return 'roster_' + monday.getFullYear() + '_' + (monday.getMonth() + 1) + '_' + monday.getDate();
-    }
+    const branch = sessionStorage.getItem('activeBranch') || 'SG';
+    const monday = getMonday(currentOffsetDays);
+    return 'roster_' + branch + '_' + monday.getFullYear() + '_' + (monday.getMonth() + 1) + '_' + monday.getDate();
+}
 
     function loadSavedData() {
         try {
@@ -830,10 +835,11 @@ document.getElementById('currentMonthYear').textContent =
                 }
                 // Columns 0–4: Auto-rotating staff names (P.I.C ID required to edit)
                 else {
-                    const rotatedIndex = (col + row) % dutyStaff.length;
-                    const defaultName = dutyStaff[rotatedIndex];
-                    const cellName = savedData[cellKey] !== undefined ? savedData[cellKey] : defaultName;
-
+const staffList = getActiveBranchData().staff;
+const rotatedIndex = (col + row) % staffList.length;
+const defaultName = staffList[rotatedIndex];
+const cellName = savedData[cellKey] !== undefined ? savedData[cellKey] : defaultName;
+                    
                     td.textContent = cellName;
                     td.style.cursor = 'pointer';
                     td.title = 'Click to edit (P.I.C ID required)';
@@ -910,36 +916,61 @@ pickerYear = displayDate.getFullYear();
     renderTable();
 </script>
 <script>
-    const VALID_USER = "MusiccoSG";
-    const VALID_PASS = "Musiccosg123";
-
-    function showRoster() {
-        document.getElementById("login-screen").style.display = "none";
-        document.querySelector(".container").style.display = "block";
+const BRANCHES = {
+    SG: {
+        id: "MusiccoSG",
+        pass: "Musiccosg123",
+        label: "MusiccoSG",
+        staff: ["Silus", "Willy", "Joben", "Alden", "Aiman"],
+        duties: ["Vaccuum", "Wipe Dust", "Tidy Up Disp Unit", "Throw Rubbish", "Wipe Glass Wall"]
+    },
+    JB: {
+        id: "MusiccoJB",
+        pass: "MusiccoJB123", // change this to your JB password
+        label: "MusiccoJB",
+        staff: ["Xuantong", "Christopher", "Aiman"], // replace with JB staff names
+        duties: ["Wipe Dust", "Throw Rubbish", "Tidy Up Disp Unit"]    // replace with JB cleaning duties
     }
+};
 
-    function handleLogout() {
-        sessionStorage.removeItem("rosterLoggedIn");
-        document.querySelector(".container").style.display = "none";
-        document.getElementById("login-screen").style.display = "flex";
-        document.getElementById("login-form").reset();
-        document.getElementById("login-error").style.display = "none";
+let activeBranch = sessionStorage.getItem("activeBranch") || "SG";
+
+function showRoster() {
+    document.getElementById("login-screen").style.display = "none";
+    document.querySelector(".container").style.display = "block";
+}
+
+function handleLogout() {
+    sessionStorage.removeItem("rosterLoggedIn");
+    sessionStorage.removeItem("activeBranch");
+    document.querySelector(".container").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+    document.getElementById("login-form").reset();
+    document.getElementById("login-error").style.display = "none";
+}
+
+function handleLogin(event) {
+    event.preventDefault();
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value;
+    const errorMsg = document.getElementById("login-error");
+
+    if (user === BRANCHES.SG.id && pass === BRANCHES.SG.pass) {
+        activeBranch = "SG";
+        sessionStorage.setItem("rosterLoggedIn", "true");
+        sessionStorage.setItem("activeBranch", "SG");
+        errorMsg.style.display = "none";
+        showRoster();
+    } else if (user === BRANCHES.JB.id && pass === BRANCHES.JB.pass) {
+        activeBranch = "JB";
+        sessionStorage.setItem("rosterLoggedIn", "true");
+        sessionStorage.setItem("activeBranch", "JB");
+        errorMsg.style.display = "none";
+        showRoster();
+    } else {
+        errorMsg.style.display = "block";
     }
-
-    function handleLogin(event) {
-        event.preventDefault();
-        const user = document.getElementById("username").value.trim();
-        const pass = document.getElementById("password").value;
-        const errorMsg = document.getElementById("login-error");
-
-        if (user === VALID_USER && pass === VALID_PASS) {
-            sessionStorage.setItem("rosterLoggedIn", "true");
-            errorMsg.style.display = "none";
-            showRoster();
-        } else {
-            errorMsg.style.display = "block";
-        }
-    }
+}
 
     function togglePassword() {
         const passInput = document.getElementById("password");
