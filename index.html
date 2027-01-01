@@ -754,7 +754,8 @@ document.getElementById('currentMonthYear').textContent =
 
         // Top Row: Day / Date + 7 Task / Sign-off columns
         headerRow.innerHTML = '<th>Day / Date</th>';
-        for (let col = 0; col < 7; col++) {
+       for (let col = 0; col < 7; col++) {
+    if (sessionStorage.getItem('activeBranch') === 'JB' && col === 4) continue;
             const th = document.createElement('th');
             const input = document.createElement('input');
             input.type = 'text';
@@ -800,10 +801,11 @@ document.getElementById('currentMonthYear').textContent =
                 tr.classList.add('row-complete');
             }
 
-            for (let col = 0; col < 7; col++) {
-                const td = document.createElement('td');
-                const cellKey = 'cell_' + row + '_' + col;
-
+         for (let col = 0; col < 7; col++) {
+    if (sessionStorage.getItem('activeBranch') === 'JB' && col === 4) continue;
+    const td = document.createElement('td');
+    const cellKey = 'cell_' + row + '_' + col;
+             
                 // Column 5 (6th col): Checked By -> pops up Silus
               if (col === 5) {
     const checkerName = (sessionStorage.getItem('activeBranch') === 'JB') ? 'Aiman' : 'Silus';
