@@ -763,13 +763,15 @@ document.getElementById('currentMonthYear').textContent =
                 input.value = 'Checked By';
                 input.readOnly = true;
             } else if (col === 6) {
-                input.value = 'Approved By';
-                input.readOnly = true;
-            } else {
-               input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : (getActiveBranchData().duties[col] || '');
-                input.placeholder = '-';
-                input.addEventListener('input', () => saveData('staff_' + col, input.value));
-            }
+    input.value = 'Approved By';
+    input.readOnly = true;
+} else {
+    input.value = savedData['staff_' + col] !== undefined ? savedData['staff_' + col] : (getActiveBranchData().duties[col] || '');
+    input.readOnly = true;
+    input.style.pointerEvents = 'none';
+    input.placeholder = '-';
+    input.addEventListener('input', () => saveData('staff_' + col, input.value));
+}
             th.appendChild(input);
             headerRow.appendChild(th);
         }
@@ -938,6 +940,7 @@ let activeBranch = sessionStorage.getItem("activeBranch") || "SG";
 function showRoster() {
     document.getElementById("login-screen").style.display = "none";
     document.querySelector(".container").style.display = "block";
+    if (typeof renderTable === "function") renderTable();
 }
 
 function handleLogout() {
