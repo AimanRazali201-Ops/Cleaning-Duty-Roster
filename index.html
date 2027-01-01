@@ -851,7 +851,11 @@ document.getElementById('currentMonthYear').textContent =
     document.getElementById('currentMonthYear').addEventListener('click', () => {
         const dropdown = document.getElementById('monthDropdown');
         if (!dropdown.classList.contains('open')) {
-            pickerYear = getMonday(currentOffsetDays).getFullYear();
+          const monday = getMonday(currentOffsetDays);
+const sunday = new Date(monday);
+sunday.setDate(monday.getDate() + 6);
+const displayDate = (today >= monday && today <= sunday) ? today : monday;
+pickerYear = displayDate.getFullYear();
             renderMonthGrid();
             dropdown.classList.add('open');
         } else {
