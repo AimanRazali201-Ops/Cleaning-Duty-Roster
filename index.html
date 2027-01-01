@@ -805,19 +805,19 @@ document.getElementById('currentMonthYear').textContent =
                 const cellKey = 'cell_' + row + '_' + col;
 
                 // Column 5 (6th col): Checked By -> pops up Silus
-                if (col === 5) {
-                    const select = document.createElement('select');
-                    select.className = 'action-select';
-                    select.innerHTML =
-                        '<option value="">Checked By</option>' +
-                        '<option value="Silus">Silus</option>';
-                    select.value = savedData[cellKey] === 'Silus' ? 'Silus' : '';
+              if (col === 5) {
+    const checkerName = (sessionStorage.getItem('activeBranch') === 'JB') ? 'Aiman' : 'Silus';
+    const select = document.createElement('select');
+    select.className = 'action-select';
+    select.innerHTML = '<option value="">Checked By</option>' +
+        '<option value="' + checkerName + '">' + checkerName + '</option>';
+    select.value = savedData[cellKey] === checkerName ? checkerName : '';
 
-                    select.addEventListener('change', () => {
-                        saveData(cellKey, select.value);
-                    });
-                    td.appendChild(select);
-                }
+    select.addEventListener('change', () => {
+        saveData(cellKey, select.value);
+    });
+    td.appendChild(select);
+}
                 // Column 6 (7th col): Approved By -> pops up Aiman & turns row green
                 else if (col === 6) {
                     const select = document.createElement('select');
@@ -931,7 +931,7 @@ const BRANCHES = {
         pass: "MusiccoJB123", // change this to your JB password
         label: "MusiccoJB",
         staff: ["Xuantong", "Christopher", "Aiman"], // replace with JB staff names
-        duties: ["Wipe Dust", "Throw Rubbish", "Tidy Up Disp Unit"]    // replace with JB cleaning duties
+        duties: ["Wipe Dust", "Throw Rubbish", "Tidy Up Disp Unit","Tune all Guitar"]    // replace with JB cleaning duties
     }
 };
 
